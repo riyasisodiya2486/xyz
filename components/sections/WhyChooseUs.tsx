@@ -36,101 +36,6 @@ export default function WhyChooseUs() {
     };
   }, [mounted]);
 
-  /* ---------- Glowing Particles Background ---------- */
-  useEffect(() => {
-    if (!mounted) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let dpr = Math.max(1, window.devicePixelRatio || 1);
-    let w = 0, h = 0, rafId = 0;
-
-    type Particle = { x: number; y: number; vx: number; vy: number; r: number; c: string };
-    const particles: Particle[] = [];
-    const COLORS = ["#34d399", "#f59e0b", "#f97316", "#10b981"]; // green-orange palette
-    const COUNT = 40;
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      w = rect.width;
-      h = rect.height;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const rand = (a: number, b: number) => a + Math.random() * (b - a);
-
-    const init = () => {
-      particles.length = 0;
-      for (let i = 0; i < COUNT; i++) {
-        particles.push({
-          x: rand(0, w),
-          y: rand(0, h),
-          vx: rand(-0.2, 0.2),
-          vy: rand(-0.2, 0.2),
-          r: rand(3, 6),
-          c: COLORS[i % COLORS.length],
-        });
-      }
-    };
-
-    const mouse = { x: w / 2, y: h / 2 };
-    const onMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
-    };
-
-    const draw = () => {
-      ctx.clearRect(0, 0, w, h);
-      ctx.globalCompositeOperation = "lighter";
-
-      for (const p of particles) {
-        // parallax to mouse
-        const dx = (mouse.x - w / 2) * 0.02;
-        const dy = (mouse.y - h / 2) * 0.02;
-        const x = p.x + dx;
-        const y = p.y + dy;
-
-        const g = ctx.createRadialGradient(x, y, 0, x, y, p.r * 4);
-        g.addColorStop(0, p.c);
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(x, y, p.r * 4, 0, Math.PI * 2);
-        ctx.fill();
-
-        // motion
-        p.x += p.vx;
-        p.y += p.vy;
-
-        // wrap
-        if (p.x < -10) p.x = w + 10;
-        if (p.x > w + 10) p.x = -10;
-        if (p.y < -10) p.y = h + 10;
-        if (p.y > h + 10) p.y = -10;
-      }
-
-      rafId = requestAnimationFrame(draw);
-    };
-
-    resize();
-    init();
-    draw();
-
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("resize", resize);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("resize", resize);
-    };
-  }, [mounted]);
 
   /* ---------- Animations (text/cards/counters) ---------- */
   useEffect(() => {
@@ -206,12 +111,6 @@ export default function WhyChooseUs() {
       ref={sectionRef}
       className="relative w-full h-screen bg-black overflow-hidden selection:bg-green-400/40 "
     >
-
-      {/* Canvas Particles */}
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 -z-20 w-full h-full pointer-events-none"
-      />
 
       {/* Header */}
       <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-20 pt-24 grid grid-cols-1 md:grid-cols-2 gap-12">

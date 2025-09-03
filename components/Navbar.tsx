@@ -14,6 +14,7 @@ export default function Navbar() {
   const { isLoaded } = useLoader();
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const [firstLoad, setFirstLoad] = useState(true); // Track first page load
 
   const navbarRef = useRef<HTMLDivElement | null>(null);
   const revealRef = useRef<HTMLDivElement | null>(null);
@@ -21,17 +22,13 @@ export default function Navbar() {
   const arrowRef = useRef<HTMLSpanElement | null>(null);
   const smileRef = useRef<HTMLSpanElement | null>(null);
 
-  // mobile overlay refs & timeline
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const mobileLinkRefs = useRef<HTMLAnchorElement[]>([]);
   const overlayTl = useRef<gsap.core.Timeline | null>(null);
-
-  // desktop timeline (for reveal)
   const tl = useRef<gsap.core.Timeline | null>(null);
 
-  // initial GSAP setup
+  // GSAP initial setup
   useEffect(() => {
-    // Desktop initial states
     gsap.set(navbarRef.current, { y: -80, opacity: 0 });
     gsap.set(revealRef.current, { width: 0, opacity: 0 });
     gsap.set(linkRefs.current, { y: 15, opacity: 0 });
@@ -53,13 +50,9 @@ export default function Navbar() {
         0.15
       );
 
-    if (overlayRef.current) {
-      gsap.set(overlayRef.current, { x: "100%" });
-    }
-
+    if (overlayRef.current) gsap.set(overlayRef.current, { x: "100%" });
     gsap.set(mobileLinkRefs.current, { y: 20, opacity: 0 });
 
-    // create the overlay timeline (paused)
     overlayTl.current = gsap
       .timeline({ paused: true })
       .to(overlayRef.current, { x: "0%", duration: 0.55, ease: "power3.out" }, 0)
@@ -70,23 +63,28 @@ export default function Navbar() {
       );
 
     return () => {
-      // cleanup timelines on unmount
       tl.current?.kill();
       overlayTl.current?.kill();
     };
   }, []);
 
-  // navbar reveal after loader
+  // Navbar animation on first load
   useEffect(() => {
-    if (!isLoaded) return;
-    gsap.to(navbarRef.current, {
-      y: 0,
-      opacity: 1,
-      duration: 1.0,
-      ease: "power4.out",
-    });
+    if (firstLoad) {
+      gsap.to(navbarRef.current, {
+        y: 0,
+        opacity: 1,
+        duration: 1,
+        ease: "power4.out",
+      });
+      setFirstLoad(false);
+    } else {
+      // Always visible after first load
+      gsap.set(navbarRef.current, { y: 0, opacity: 1 });
+    }
   }, [isLoaded]);
 
+  // Mobile overlay open/close
   useEffect(() => {
     if (!overlayTl.current) return;
 
@@ -136,14 +134,16 @@ export default function Navbar() {
   return (
     <div
       ref={navbarRef}
-      className="fixed top-0 h-20 w-full flex px-6 items-center justify-between z-50 "
+      className="fixed top-0 h-20 w-full flex px-6 items-center justify-between z-50"
     >
-      {/* === MOBILE LAYOUT === */}
-      <div className="flex w-full items-center justify-between md:hidden ">
-        <div className="text-2xl font-bold select-none">eson<span className="font-normal"></span></div>
+      {/* MOBILE LAYOUT */}
+      <div className="flex w-full items-center justify-between md:hidden">
+        <div className="text-2xl font-bold select-none">eson</div>
 
         <div className="flex items-center gap-2">
-          <button className="bg-white text-black py-1.5 px-4 text-sm rounded-full shadow">Let’s work</button>
+          <button className="bg-white text-black py-1.5 px-4 text-sm rounded-full shadow">
+            Let’s work
+          </button>
 
           <button
             onClick={() => setIsOpen(true)}
@@ -154,28 +154,28 @@ export default function Navbar() {
           </button>
         </div>
 
-        {/* FULLSCREEN OVERLAY (always in DOM on mobile, animated by GSAP) */}
         <div
           ref={overlayRef}
           className="fixed inset-0 h-screen bg-white flex flex-col p-6 md:hidden"
         >
           {/* Top bar */}
-          <div className="flex justify-between items-center ">
-            <div className="text-2xl font-bold text-black">eson<span className="font-normal"></span></div>
-
+          <div className="flex justify-between items-center">
+            <div className="text-2xl font-bold text-black">eson</div>
             <div className="flex items-center gap-2">
-              <button className=" text-black py-1.5 px-4 text-sm rounded-full shadow">Let’s work</button>
+              <button className="text-black py-1.5 px-4 text-sm rounded-full shadow">
+                Let’s work
+              </button>
               <button
                 aria-label="Close menu"
                 onClick={() => setIsOpen(false)}
-                className=" text-black h-10 w-10 flex items-center justify-center rounded-full shadow text-xl"
+                className="text-black h-10 w-10 flex items-center justify-center rounded-full shadow text-xl"
               >
                 ×
               </button>
             </div>
           </div>
 
-          {/* Nav links (big stacked) */}
+          {/* Nav links */}
           <nav className="flex flex-col gap-6 mt-16 text-4xl font-bold">
             {LINKS.map((label, i) => {
               const linkPath = `/${label.toLowerCase()}`;
@@ -199,12 +199,22 @@ export default function Navbar() {
           <div className="mt-auto space-y-6 text-sm text-black">
             <div>
               <p className="uppercase text-xs font-bold mb-1">Say Hello</p>
-              <a href="mailto:hello@eson." className="block text-lg font-medium border-b border-black w-fit">hello@eson.</a>
+              <a
+                href="mailto:hello@eson."
+                className="block text-lg font-medium border-b border-black w-fit"
+              >
+                hello@eson.
+              </a>
             </div>
 
             <div>
               <p className="uppercase text-xs font-bold mb-1">Exceptional Talent?</p>
-              <a href="mailto:apply@eson." className="block text-lg font-medium border-b border-black w-fit">apply@eson.</a>
+              <a
+                href="mailto:apply@eson."
+                className="block text-lg font-medium border-b border-black w-fit"
+              >
+                apply@eson.
+              </a>
             </div>
 
             <div className="text-xs text-black">
@@ -220,27 +230,30 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* === DESKTOP LAYOUT === */}
+      {/* DESKTOP LAYOUT */}
       <div className="hidden md:flex w-full items-center justify-between">
-        {/* Left button */}
-        <div className="flex items-center gap-1 relative" onMouseEnter={hoverSmileIn} onMouseLeave={hoverSmileOut}>
+        <div
+          className="flex items-center gap-1 relative"
+          onMouseEnter={hoverSmileIn}
+          onMouseLeave={hoverSmileOut}
+        >
           <button className="magnetic hoverable bg-white text-black py-2 px-4 text-xl rounded-full shadow hover:bg-primary hover:text-[#F39C12] transition cursor-pointer">
             Let's work
           </button>
-          <span ref={smileRef} className="h-12 w-12 rounded-full flex items-center justify-center bg-white text-black">
+          <span
+            ref={smileRef}
+            className="h-12 w-12 rounded-full flex items-center justify-center bg-white text-black"
+          >
             <SmileIcon />
           </span>
         </div>
 
-        {/* Center logo */}
         <div className="text-5xl font-bold logo select-none flex items-baseline gap-1">
           <h1>eson</h1>
           <span className="inline-block w-3 h-3 bg-[#F39C12] rounded-full" />
         </div>
 
-        {/* Right menu */}
         <div className="flex items-center gap-2 relative">
-          {/* FIX: wrap button + arrow + reveal inside hover container */}
           <div
             className="hidden md:flex items-center gap-2 relative"
             onMouseEnter={openMenu}
@@ -250,11 +263,13 @@ export default function Navbar() {
               Menu
             </button>
 
-            <span ref={arrowRef} className="bg-white text-black py-2 px-2 text-xl rounded-full shadow cursor-pointer">
+            <span
+              ref={arrowRef}
+              className="bg-white text-black py-2 flex items-center px-2 text-xl rounded-full shadow cursor-pointer"
+            >
               <LeftArrow />
             </span>
 
-            {/* Animated menu (desktop) */}
             <div
               ref={revealRef}
               className="absolute right-0 top-0 h-12 flex items-center bg-white rounded-full border border-black/10 shadow-lg px-6 overflow-hidden whitespace-nowrap"

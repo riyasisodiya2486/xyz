@@ -38,9 +38,12 @@ export default function RootLayout({
       >
         <CustomCursor />
         <ClientWrapper>
-        <main>{children}</main>
+          <div id="barba-wrapper">
+            <div id="barba-container">{children}</div>
+          </div>
         </ClientWrapper>
       </body>
     </html>
   );
 }
+
